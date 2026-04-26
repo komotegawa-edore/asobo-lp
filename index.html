@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ASOBO — イベントに、一緒に行ける友達を見つけよう。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --coral:#FF6B7A;
+    --coral-deep:#F0526A;
+    --peach:#FFB6A8;
+    --yellow:#FFD466;
+    --teal:#5FCFC1;
+    --lavender:#B8A6E8;
+    --sky:#7BC4E8;
+    --cream:#FFF8F1;
+    --paper:#FFFCF7;
+    --ink:#2B2533;
+    --ink-soft:#5C5466;
+    --ink-mute:#8B8395;
+    --line:#F0E6DC;
+    --shadow: 0 8px 24px -8px rgba(255,107,122,.18), 0 2px 6px rgba(43,37,51,.04);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1180px;margin:0 auto;padding:0 28px}
+  h1,h2,h3,h4{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;letter-spacing:.02em;line-height:1.35;margin:0}
+
+  /* ─── Logo ─── */
+  .logo{display:inline-flex;align-items:center;gap:2px;font-family:"Nunito",sans-serif;font-weight:900;font-size:30px;color:var(--coral);letter-spacing:.01em}
+  .logo .o{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:32px;height:32px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE08A 0%, var(--yellow) 50%, #FFA84A 100%);
+    color:#fff;font-size:18px;line-height:1;
+    box-shadow:inset -2px -3px 0 rgba(0,0,0,.08);
+    margin:0 1px;
+  }
+  .logo .o::before{content:"☺";font-family:sans-serif;font-weight:700}
+
+  /* ─── Header ─── */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,252,247,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .nav ul{display:flex;gap:32px;list-style:none;margin:0;padding:0;font-size:14px;font-weight:500}
+  .nav a{color:var(--ink-soft);text-decoration:none}
+  .nav a:hover{color:var(--coral)}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 22px;border-radius:999px;
+    font-weight:700;font-size:14px;
+    text-decoration:none;border:none;cursor:pointer;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(180deg, #FF8090 0%, var(--coral) 60%, var(--coral-deep) 100%);
+    color:#fff;
+    box-shadow:0 6px 0 rgba(218,69,90,.45), 0 10px 24px -6px rgba(255,107,122,.5);
+  }
+  .btn-primary:hover{transform:translateY(2px);box-shadow:0 4px 0 rgba(218,69,90,.45), 0 8px 18px -6px rgba(255,107,122,.5)}
+  .btn-outline{
+    background:#fff;color:var(--coral);
+    border:2px solid var(--coral);
+    box-shadow:0 4px 0 rgba(255,107,122,.18);
+  }
+  .btn-outline:hover{transform:translateY(2px);box-shadow:0 2px 0 rgba(255,107,122,.18)}
+  .btn .arr{
+    width:22px;height:22px;border-radius:50%;
+    background:rgba(255,255,255,.25);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;
+  }
+  .btn-outline .arr{background:#FFE9E9;color:var(--coral)}
+
+  /* ─── HERO ─── */
+  .hero{position:relative;overflow:hidden;padding:56px 0 84px}
+  .hero-grid{display:grid;grid-template-columns: 1.05fr 1fr;gap:48px;align-items:center;position:relative;z-index:2}
+  .hero h1{font-size:54px;font-weight:900;line-height:1.3}
+  .hero h1 .mark{
+    position:relative;color:var(--coral);
+    background:linear-gradient(transparent 60%, #FFE3A8 60%);
+    padding:0 4px;
+  }
+  .hero p.lead{font-size:17px;color:var(--ink-soft);margin:24px 0 18px;max-width:480px}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:8px 16px 8px 10px;border-radius:999px;
+    background:#FFF1E8;color:var(--coral-deep);
+    font-size:13px;font-weight:700;margin-bottom:32px;
+  }
+  .pill .dot{width:18px;height:18px;border-radius:50%;background:var(--coral);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .cta-row{display:flex;gap:16px;flex-wrap:wrap}
+  .cta-row .btn{padding:16px 28px;font-size:15px}
+
+  /* hero decoration blobs */
+  .blob{position:absolute;z-index:1;pointer-events:none}
+  .blob-1{top:-30px;left:-60px;width:280px;height:280px;background:var(--coral);opacity:.18;border-radius:60% 40% 55% 45% / 50% 60% 40% 50%;filter:blur(2px)}
+  .blob-2{top:60px;right:-40px;width:180px;height:180px;background:var(--lavender);opacity:.22;border-radius:50% 60% 40% 50% / 60% 40% 60% 40%}
+  .blob-3{bottom:0;left:-20px;width:160px;height:160px;background:var(--yellow);opacity:.35;border-radius:50%}
+  .dots{position:absolute;width:90px;height:60px;background-image:radial-gradient(var(--lavender) 22%, transparent 23%);background-size:14px 14px;opacity:.5}
+  .dots-1{top:120px;right:34%}
+  .dots-2{bottom:60px;right:0}
+
+  /* phones */
+  .phones{position:relative;height:540px;display:flex;justify-content:center;align-items:center}
+  .phone{
+    position:absolute;
+    width:220px;height:460px;
+    background:#1A1622;
+    border-radius:38px;
+    padding:9px;
+    box-shadow:0 30px 60px -20px rgba(43,37,51,.35), 0 8px 20px -8px rgba(43,37,51,.2);
+  }
+  .phone .screen{
+    width:100%;height:100%;background:#fff;border-radius:30px;overflow:hidden;
+    position:relative;
+  }
+  .phone .notch{
+    position:absolute;top:8px;left:50%;transform:translateX(-50%);
+    width:80px;height:18px;background:#1A1622;border-radius:999px;z-index:5;
+  }
+  .phone-l{transform:translateX(-150px) rotate(-8deg) translateY(20px)}
+  .phone-c{transform:translateY(-10px);z-index:3}
+  .phone-r{transform:translateX(150px) rotate(8deg) translateY(20px)}
+
+  /* phone-l content: profile */
+  .ph-head{padding:34px 14px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #F2EAE0}
+  .ph-head .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FFD9D2,#FFB6A8)}
+  .ph-head .nm{font-size:11px;font-weight:700}
+  .ph-head .sub{font-size:9px;color:var(--ink-mute)}
+  .ph-photo{height:160px;background:linear-gradient(135deg,#FFD9D2 0%, #B8A6E8 100%);position:relative}
+  .ph-photo::after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.15) 0 8px, transparent 8px 16px)}
+  .ph-bio{padding:10px 12px}
+  .ph-bio .tag{display:inline-block;font-size:9px;background:#FFF1E8;color:var(--coral-deep);padding:2px 8px;border-radius:999px;margin-right:4px;font-weight:700}
+  .ph-bio p{font-size:10px;margin:8px 0;color:var(--ink-soft);line-height:1.5}
+  .ph-bio .stars{color:var(--yellow);font-size:10px}
+
+  /* phone-c content: events list */
+  .ph-c-head{padding:30px 12px 8px;text-align:center}
+  .ph-c-head .lg{font-family:"Nunito",sans-serif;font-weight:900;color:var(--coral);font-size:14px}
+  .ph-search{margin:0 12px;height:24px;background:#F4ECE2;border-radius:999px;display:flex;align-items:center;padding:0 10px;font-size:9px;color:var(--ink-mute)}
+  .ph-events{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .ph-event{display:flex;gap:8px;align-items:center;padding:6px;border-radius:10px;background:#FFFCF7;border:1px solid #F4ECE2}
+  .ph-event .thumb{width:42px;height:42px;border-radius:8px;flex-shrink:0}
+  .ph-event .t1{font-size:9px;font-weight:700;line-height:1.3}
+  .ph-event .t2{font-size:8px;color:var(--ink-mute);margin-top:2px}
+  .ph-event .badge{font-size:7px;background:var(--coral);color:#fff;padding:1px 5px;border-radius:4px;display:inline-block;margin-bottom:2px;font-weight:700}
+
+  /* phone-r content: chat */
+  .ph-r-head{padding:30px 12px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #F2EAE0}
+  .ph-r-head .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#FFE0A8,#FFB6A8)}
+  .ph-r-head .nm{font-size:11px;font-weight:700}
+  .ph-msgs{padding:10px;display:flex;flex-direction:column;gap:6px}
+  .msg{font-size:9px;padding:6px 9px;border-radius:12px;max-width:80%;line-height:1.4}
+  .msg-them{background:#F4ECE2;color:var(--ink);border-bottom-left-radius:3px;align-self:flex-start}
+  .msg-me{background:var(--coral);color:#fff;border-bottom-right-radius:3px;align-self:flex-end}
+
+  /* hero floaty stickers */
+  .sticker{
+    position:absolute;z-index:4;
+    background:#fff;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;font-size:11px;font-weight:700;
+    box-shadow:var(--shadow);
+    line-height:1.25;
+  }
+  .sticker-1{top:0;left:30%;width:80px;height:80px;color:var(--coral);transform:rotate(-8deg);border:2px dashed #FFD8DD}
+  .sticker-2{top:30px;right:-10px;width:90px;height:90px;color:#fff;background:var(--coral);transform:rotate(10deg)}
+  .sticker-3{bottom:30px;right:-20px;width:78px;height:78px;color:var(--ink);background:var(--yellow);transform:rotate(-6deg)}
+
+  /* confetti */
+  .confetti{position:absolute;z-index:1}
+  .confetti i{position:absolute;display:block}
+  .c-square{width:10px;height:10px;background:var(--teal);border-radius:2px}
+  .c-circle{width:10px;height:10px;background:var(--lavender);border-radius:50%}
+  .c-tri{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:10px solid var(--yellow)}
+  .c-x{width:10px;height:10px;background:linear-gradient(45deg, transparent 45%, var(--coral) 45% 55%, transparent 55%),linear-gradient(-45deg, transparent 45%, var(--coral) 45% 55%, transparent 55%)}
+
+  /* ─── SECTIONS COMMON ─── */
+  section{padding:72px 0;position:relative}
+  .section-title{text-align:center;font-size:30px;font-weight:900;margin-bottom:8px}
+  .section-title .accent{color:var(--coral)}
+  .eyebrow{text-align:center;color:var(--ink-mute);font-size:13px;font-weight:700;letter-spacing:.18em;margin-bottom:8px}
+
+  /* ─── PAIN POINTS ─── */
+  .pain{background:linear-gradient(180deg, #fff 0%, var(--cream) 100%)}
+  .pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+  .pain-card{
+    background:#fff;border-radius:20px;padding:28px 24px;
+    border:1px solid var(--line);
+    display:flex;align-items:center;gap:16px;
+    box-shadow:var(--shadow);
+  }
+  .pain-icon{
+    width:54px;height:54px;border-radius:16px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:24px;font-weight:900;
+  }
+  .pain-1 .pain-icon{background:linear-gradient(135deg,#FF8090,var(--coral))}
+  .pain-2 .pain-icon{background:linear-gradient(135deg,#FFD466,#FFA84A)}
+  .pain-3 .pain-icon{background:linear-gradient(135deg,#7BD8CC,var(--teal))}
+  .pain-card .label{font-size:15px;font-weight:700;line-height:1.5}
+  .down-arrow{
+    text-align:center;margin:36px 0 0;
+    font-size:22px;color:var(--coral)
+  }
+  .bridge{
+    margin:48px auto 0;max-width:680px;text-align:center;
+    background:#fff;border-radius:999px;padding:18px 28px;
+    border:2px dashed var(--coral);
+    font-size:18px;font-weight:700;
+  }
+  .bridge .smiley{display:inline-flex;width:28px;height:28px;background:var(--yellow);border-radius:50%;align-items:center;justify-content:center;margin-right:8px;vertical-align:-6px;font-weight:900;color:#fff}
+
+  /* ─── FEATURES ─── */
+  .features{background:var(--paper)}
+  .feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:40px}
+  .feat-card{
+    background:#fff;border-radius:22px;padding:28px 22px;text-align:center;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .feat-card::before{
+    content:"";position:absolute;top:-2px;left:24px;right:24px;height:4px;border-radius:0 0 8px 8px;
+  }
+  .feat-1::before{background:var(--coral)}
+  .feat-2::before{background:var(--yellow)}
+  .feat-3::before{background:var(--teal)}
+  .feat-4::before{background:var(--sky)}
+  .feat-icon{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 16px;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;
+  }
+  .feat-1 .feat-icon{background:linear-gradient(135deg,#FF8090,var(--coral))}
+  .feat-2 .feat-icon{background:linear-gradient(135deg,#FFE08A,#FFB54A)}
+  .feat-3 .feat-icon{background:linear-gradient(135deg,#7BD8CC,var(--teal))}
+  .feat-4 .feat-icon{background:linear-gradient(135deg,#9DD6F0,var(--sky))}
+  .feat-card h3{font-size:16px;font-weight:900;margin-bottom:8px}
+  .feat-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.7}
+
+  /* ─── HOW IT WORKS ─── */
+  .how{background:linear-gradient(180deg, var(--cream), #fff)}
+  .how-grid{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;margin-top:40px}
+  .step{
+    background:#fff;border-radius:20px;padding:24px 22px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    position:relative;
+  }
+  .step .num{
+    position:absolute;top:-14px;left:18px;
+    width:36px;height:36px;border-radius:50%;
+    background:var(--coral);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Nunito",sans-serif;font-weight:900;font-size:18px;
+    box-shadow:0 4px 0 rgba(218,69,90,.45);
+  }
+  .step h4{font-size:15px;font-weight:900;margin:8px 0 6px}
+  .step p{font-size:12px;color:var(--ink-soft);margin:0 0 14px;line-height:1.6}
+  .step-arrow{align-self:center;color:var(--coral);font-size:24px;font-weight:900}
+
+  /* mini cards inside steps */
+  .ev-mini{display:flex;gap:8px;padding:8px;border-radius:10px;background:var(--cream);margin-bottom:6px;align-items:center}
+  .ev-mini .th{width:36px;height:36px;border-radius:6px;flex-shrink:0}
+  .ev-mini .t{font-size:11px;font-weight:700}
+  .ev-mini .s{font-size:9px;color:var(--ink-mute)}
+  .ev-mini .bg{font-size:8px;background:var(--coral);color:#fff;padding:1px 5px;border-radius:3px;margin-bottom:2px;display:inline-block;font-weight:700}
+
+  .person-mini{display:flex;flex-direction:column;align-items:center;background:var(--cream);border-radius:12px;padding:14px}
+  .person-mini .av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#FFE0A8,#FFB6A8);margin-bottom:8px}
+  .person-mini .nm{font-size:13px;font-weight:700}
+  .person-mini .ag{font-size:10px;color:var(--ink-mute);margin-bottom:8px}
+  .person-mini .tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+  .person-mini .tag{font-size:9px;background:#fff;border:1px solid var(--line);padding:2px 7px;border-radius:999px;font-weight:700}
+  .msg-btn{margin-top:8px;font-size:10px;background:var(--coral);color:#fff;padding:4px 12px;border-radius:999px;font-weight:700}
+
+  .chat-mini{background:var(--cream);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:5px}
+  .chat-mini .msg{font-size:11px;padding:6px 10px}
+
+  /* ─── SAFETY ─── */
+  .safety{background:#FFFBF3;position:relative}
+  .safety::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle, rgba(123,196,232,.07) 2px, transparent 2px);
+    background-size:30px 30px;
+  }
+  .safety-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px;position:relative}
+  .safety-card{
+    background:#fff;border-radius:18px;padding:24px 20px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+  }
+  .safety-card .head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .safety-card .ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex-shrink:0}
+  .s-1 .ic{background:var(--teal)}
+  .s-2 .ic{background:#FF8B5C}
+  .s-3 .ic{background:var(--lavender)}
+  .s-4 .ic{background:var(--sky)}
+  .safety-card h4{font-size:14px;font-weight:900}
+  .safety-card p{font-size:12px;color:var(--ink-soft);margin:0;line-height:1.7}
+  .safety-lead{text-align:center;color:var(--ink-soft);font-size:14px;margin-top:8px}
+
+  /* ─── GENRES ─── */
+  .genres{background:#fff}
+  .genre-note{text-align:center;color:var(--ink-soft);font-size:13px;font-weight:700;margin-bottom:24px}
+  .genre-note::before{content:"📍 ";color:var(--coral)}
+  .genre-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .genre{
+    border-radius:16px;overflow:hidden;
+    box-shadow:var(--shadow);
+    background:#fff;
+    border:1px solid var(--line);
+  }
+  .genre .img{height:130px;position:relative;overflow:hidden}
+  .genre .img::after{
+    content:"";position:absolute;inset:0;
+    background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.12) 0 10px, transparent 10px 20px);
+  }
+  .g-live .img{background:linear-gradient(135deg,#7B5BB6,#FF6B7A)}
+  .g-fes .img{background:linear-gradient(135deg,#FFB54A,#FF8B5C)}
+  .g-art .img{background:linear-gradient(135deg,#D8C9A8,#A89878)}
+  .g-spt .img{background:linear-gradient(135deg,#5FCFC1,#3A9B8E)}
+  .genre .badge{
+    position:absolute;left:10px;bottom:10px;
+    background:#fff;color:var(--ink);
+    padding:4px 12px;border-radius:6px;
+    font-size:11px;font-weight:900;
+  }
+  .g-live .badge{color:#7B5BB6}
+  .g-fes .badge{color:#FF8B5C}
+  .g-art .badge{color:#A89878}
+  .g-spt .badge{color:#3A9B8E}
+  .genre .body{padding:14px}
+  .genre h4{font-size:15px;font-weight:900;margin-bottom:4px}
+  .genre p{font-size:12px;color:var(--ink-soft);margin:0;line-height:1.6}
+
+  /* ─── RECOMMEND ─── */
+  .recommend{background:linear-gradient(180deg, #fff, var(--cream))}
+  .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:36px}
+  .rec-card{
+    background:#fff;border-radius:20px;padding:28px 24px;
+    border:1px solid var(--line);
+    box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .rec-illu{
+    width:96px;height:96px;border-radius:50%;margin:0 auto 16px;
+    background:linear-gradient(135deg,#FFE0D6,#FFB6A8);
+    position:relative;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;
+    font-size:42px;
+  }
+  .rec-2 .rec-illu{background:linear-gradient(135deg,#FFE9A8,#FFC972)}
+  .rec-3 .rec-illu{background:linear-gradient(135deg,#D4C4F0,#B8A6E8)}
+  .rec-card h4{font-size:16px;font-weight:900;margin-bottom:8px}
+  .rec-card p{font-size:13px;color:var(--ink-soft);margin:0;line-height:1.7}
+
+  /* ─── FINAL CTA ─── */
+  .cta{
+    background:linear-gradient(135deg, #FFB6A8 0%, var(--coral) 50%, #FF8B5C 100%);
+    color:#fff;padding:80px 0 100px;
+    position:relative;overflow:hidden;
+  }
+  .cta::before, .cta::after{
+    content:"";position:absolute;border-radius:50%;
+  }
+  .cta::before{width:300px;height:300px;background:rgba(255,255,255,.1);top:-100px;left:-80px}
+  .cta::after{width:240px;height:240px;background:rgba(255,212,102,.3);bottom:-80px;right:-60px}
+  .cta-inner{text-align:center;position:relative;z-index:2}
+  .cta h2{font-size:34px;font-weight:900;margin-bottom:8px}
+  .cta p{font-size:16px;opacity:.95;margin-bottom:32px}
+  .cta .btn-primary{background:#fff;color:var(--coral-deep);box-shadow:0 6px 0 rgba(0,0,0,.12), 0 10px 24px -6px rgba(0,0,0,.2)}
+  .cta .btn-primary .arr{background:#FFE9E9;color:var(--coral)}
+  .cta .btn-outline{background:transparent;color:#fff;border-color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  .cta .btn-outline .arr{background:rgba(255,255,255,.25);color:#fff}
+
+  /* ─── FOOTER ─── */
+  footer{background:#fff;padding:36px 0 32px;border-top:1px solid var(--line)}
+  .foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .foot ul{list-style:none;padding:0;margin:0;display:flex;gap:28px;font-size:13px}
+  .foot a{color:var(--ink-soft);text-decoration:none}
+  .foot .copyright{font-size:12px;color:var(--ink-mute)}
+
+  /* responsive */
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:32px}
+    .hero h1{font-size:38px}
+    .pain-grid,.feat-grid,.safety-grid,.genre-grid,.rec-grid{grid-template-columns:1fr 1fr;gap:14px}
+    .how-grid{grid-template-columns:1fr;gap:24px}
+    .step-arrow{transform:rotate(90deg);justify-self:center}
+    .nav ul{display:none}
+    .phones{height:480px}
+  }
+  @media (max-width:560px){
+    .pain-grid,.feat-grid,.safety-grid,.genre-grid,.rec-grid{grid-template-columns:1fr}
+    .hero h1{font-size:30px}
+    .section-title{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="page nav">
+    <a class="logo" href="#"><span>AS</span><span class="o"></span><span>BO</span></a>
+    <ul>
+      <li><a href="#features">特徴</a></li>
+      <li><a href="#how">使い方</a></li>
+      <li><a href="#safety">安心・安全</a></li>
+      <li><a href="#genres">イベント例</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <a href="#cta" class="btn btn-primary">無料ではじめる</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="dots dots-1"></span>
+  <span class="dots dots-2"></span>
+
+  <div class="page hero-grid">
+    <div class="hero-copy">
+      <h1>イベントに、<br>一緒に行ける<span class="mark">友達</span>を<br>見つけよう。</h1>
+      <p class="lead">ライブ・フェス・展示会・スポーツ観戦など、<br>共通の趣味をきっかけに自然につながれる<br>マッチングアプリ。</p>
+      <span class="pill"><span class="dot">✓</span> 20〜30代の社会人向け / ユーザー投稿型でスタート</span>
+      <div class="cta-row">
+        <a href="#cta" class="btn btn-primary">無料ではじめる<span class="arr">→</span></a>
+        <a href="#genres" class="btn btn-outline">イベントを見てみる<span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="phones">
+      <!-- confetti decorations -->
+      <span class="confetti" style="top:30px;left:10%"><i class="c-square"></i></span>
+      <span class="confetti" style="top:80px;right:12%"><i class="c-tri"></i></span>
+      <span class="confetti" style="bottom:80px;left:5%"><i class="c-circle"></i></span>
+      <span class="confetti" style="bottom:30px;left:30%"><i class="c-x"></i></span>
+      <span class="confetti" style="top:200px;right:5%"><i class="c-square" style="background:var(--yellow)"></i></span>
+
+      <!-- Phone Left: Profile -->
+      <div class="phone phone-l">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="ph-head">
+            <div class="av"></div>
+            <div>
+              <div class="nm">たくみ</div>
+              <div class="sub">28歳 / 東京</div>
+            </div>
+          </div>
+          <div class="ph-photo"></div>
+          <div class="ph-bio">
+            <div>
+              <span class="tag">ライブ</span>
+              <span class="tag">フェス</span>
+            </div>
+            <p>邦ロック大好き。週末のフェス仲間募集中！</p>
+            <div class="stars">★★★★★</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone Center: Events -->
+      <div class="phone phone-c">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="ph-c-head">
+            <div class="lg">ASOBO</div>
+          </div>
+          <div class="ph-search">🔍 イベントを探す</div>
+          <div class="ph-events">
+            <div class="ph-event">
+              <div class="thumb" style="background:linear-gradient(135deg,#7B5BB6,#FF6B7A)"></div>
+              <div>
+                <span class="badge">LIVE</span>
+                <div class="t1">週末J-POPライブ</div>
+                <div class="t2">渋谷 / 4/30 ・参加4名</div>
+              </div>
+            </div>
+            <div class="ph-event">
+              <div class="thumb" style="background:linear-gradient(135deg,#FFB54A,#FF8B5C)"></div>
+              <div>
+                <span class="badge" style="background:#FF8B5C">フェス</span>
+                <div class="t1">クラフトビールフェス</div>
+                <div class="t2">恵比寿 / 5/3 ・参加6名</div>
+              </div>
+            </div>
+            <div class="ph-event">
+              <div class="thumb" style="background:linear-gradient(135deg,#5FCFC1,#3A9B8E)"></div>
+              <div>
+                <span class="badge" style="background:#3A9B8E">スポーツ</span>
+                <div class="t1">サッカー観戦オフ</div>
+                <div class="t2">国立 / 5/10 ・参加3名</div>
+              </div>
+            </div>
+            <div class="ph-event">
+              <div class="thumb" style="background:linear-gradient(135deg,#D8C9A8,#A89878)"></div>
+              <div>
+                <span class="badge" style="background:#A89878">アート</span>
+                <div class="t1">現代アート展</div>
+                <div class="t2">六本木 / 5/14</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phone Right: Chat -->
+      <div class="phone phone-r">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="ph-r-head">
+            <div class="av"></div>
+            <div>
+              <div class="nm">あゆか</div>
+              <div class="sub" style="font-size:9px;color:var(--ink-mute)">オンライン</div>
+            </div>
+          </div>
+          <div class="ph-msgs">
+            <div class="msg msg-them">はじめまして！フェス一緒に行きませんか？☺</div>
+            <div class="msg msg-me">いいですね！<br>ぜひお願いします！</div>
+            <div class="msg msg-them">日程あわせましょう〜🎵</div>
+            <div class="msg msg-me">わくわくしてきた！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stickers -->
+      <div class="sticker sticker-1">ポップで<br>安心</div>
+      <div class="sticker sticker-2">イベント<br>友達<br>見つかる</div>
+      <div class="sticker sticker-3">一人参加<br>歓迎</div>
+    </div>
+  </div>
+</section>
+
+<!-- PAIN POINTS -->
+<section class="pain">
+  <div class="page">
+    <div class="eyebrow">PAIN POINTS</div>
+    <h2 class="section-title">こんなお悩み、ありませんか？</h2>
+    <div class="pain-grid">
+      <div class="pain-card pain-1">
+        <div class="pain-icon">?</div>
+        <div class="label">一緒に行く人が<br>見つからない</div>
+      </div>
+      <div class="pain-card pain-2">
+        <div class="pain-icon">+</div>
+        <div class="label">趣味の合う<br>友達を増やしたい</div>
+      </div>
+      <div class="pain-card pain-3">
+        <div class="pain-icon">♡</div>
+        <div class="label">初参加でも安心して<br>イベントに行きたい</div>
+      </div>
+    </div>
+    <div class="down-arrow">▼</div>
+    <div class="bridge">
+      <span class="smiley">☺</span>ASOBOなら、イベントをきっかけに自然につながれる。
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="page">
+    <div class="eyebrow">FEATURES</div>
+    <h2 class="section-title">ASOBO<span class="accent">の特徴</span></h2>
+    <div class="feat-grid">
+      <div class="feat-card feat-1">
+        <div class="feat-icon">✎</div>
+        <h3>イベント投稿型</h3>
+        <p>まずはユーザー投稿型で、<br>気になるイベントを自由に募集。</p>
+      </div>
+      <div class="feat-card feat-2">
+        <div class="feat-icon">♪</div>
+        <h3>共通の趣味でつながる</h3>
+        <p>音楽・アート・スポーツなど<br>豊富なジャンル。</p>
+      </div>
+      <div class="feat-card feat-3">
+        <div class="feat-icon">⌬</div>
+        <h3>一緒に行く相手を探せる</h3>
+        <p>イベントごとに興味のある人を<br>見つけてメッセージ。</p>
+      </div>
+      <div class="feat-card feat-4">
+        <div class="feat-icon">⛨</div>
+        <h3>安心・安全設計</h3>
+        <p>本人確認・通報・ブロック・<br>ガイド機能を搭載。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="page">
+    <div class="eyebrow">HOW IT WORKS</div>
+    <h2 class="section-title">使い方は<span class="accent">かんたん3ステップ</span></h2>
+    <div class="how-grid">
+      <div class="step">
+        <div class="num">1</div>
+        <h4>イベントを探す / 投稿する</h4>
+        <p>気になるイベントを選んで参加表明、または自分で募集を投稿できます。</p>
+        <div class="ev-mini">
+          <div class="th" style="background:linear-gradient(135deg,#7B5BB6,#FF6B7A)"></div>
+          <div>
+            <span class="bg">LIVE</span>
+            <div class="t">週末J-POPライブ</div>
+            <div class="s">渋谷 / 4/30</div>
+          </div>
+        </div>
+        <div class="ev-mini">
+          <div class="th" style="background:linear-gradient(135deg,#FFB54A,#FF8B5C)"></div>
+          <div>
+            <span class="bg" style="background:#FF8B5C">フェス</span>
+            <div class="t">クラフトビールフェス</div>
+            <div class="s">恵比寿 / 5/3</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="step">
+        <div class="num">2</div>
+        <h4>一緒に行きたい人を見つける</h4>
+        <p>イベントに興味のある人を見つけて、プロフィールを確認。</p>
+        <div class="person-mini">
+          <div class="av"></div>
+          <div class="nm">あゆか</div>
+          <div class="ag">26歳 / 東京</div>
+          <div class="tags">
+            <span class="tag">ライブ</span>
+            <span class="tag">カフェ</span>
+          </div>
+          <div class="msg-btn">メッセージ</div>
+        </div>
+      </div>
+
+      <div class="step-arrow">→</div>
+
+      <div class="step">
+        <div class="num">3</div>
+        <h4>チャットで当日を楽しむ</h4>
+        <p>チャットでやりとりして、当日はそのまま一緒に楽しもう！</p>
+        <div class="chat-mini">
+          <div class="msg msg-them">楽しみにしてます！<br>当日はお願いします☺</div>
+          <div class="msg msg-me">はい！よろしくおねがいします🎵</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section class="safety" id="safety">
+  <div class="page">
+    <div class="eyebrow">SAFETY</div>
+    <h2 class="section-title">安心して使える<span class="accent">仕組み</span></h2>
+    <p class="safety-lead">はじめての人でも、安心してイベント参加ができるように設計。</p>
+    <div class="safety-grid">
+      <div class="safety-card s-1">
+        <div class="head">
+          <div class="ic">✓</div>
+          <h4>本人確認</h4>
+        </div>
+        <p>本人確認済みユーザーのみ利用できる安全設計。</p>
+      </div>
+      <div class="safety-card s-2">
+        <div class="head">
+          <div class="ic">⚑</div>
+          <h4>通報機能</h4>
+        </div>
+        <p>不適切なユーザーや行為を運営に通報できます。</p>
+      </div>
+      <div class="safety-card s-3">
+        <div class="head">
+          <div class="ic">⊘</div>
+          <h4>ブロック機能</h4>
+        </div>
+        <p>気になる相手をブロックできます。</p>
+      </div>
+      <div class="safety-card s-4">
+        <div class="head">
+          <div class="ic">📖</div>
+          <h4>安心ガイド</h4>
+        </div>
+        <p>安全に使うためのガイドをアプリ内で確認できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GENRES -->
+<section class="genres" id="genres">
+  <div class="page">
+    <div class="eyebrow">EVENT GENRES</div>
+    <h2 class="section-title">人気の<span class="accent">イベントジャンル</span></h2>
+    <div class="genre-note">まずは大阪エリアを中心にスタート予定</div>
+    <div class="genre-grid">
+      <div class="genre g-live">
+        <div class="img"><span class="badge">ライブ</span></div>
+        <div class="body">
+          <h4>J-POPライブ</h4>
+          <p>一緒に盛り上がれるイベントが多数！</p>
+        </div>
+      </div>
+      <div class="genre g-fes">
+        <div class="img"><span class="badge">フェス</span></div>
+        <div class="body">
+          <h4>クラフトビールフェス</h4>
+          <p>美味しいビールと出会いを楽しもう！</p>
+        </div>
+      </div>
+      <div class="genre g-art">
+        <div class="img"><span class="badge">アート</span></div>
+        <div class="body">
+          <h4>アート展示</h4>
+          <p>感性が刺激される展示会へ。</p>
+        </div>
+      </div>
+      <div class="genre g-spt">
+        <div class="img"><span class="badge">スポーツ</span></div>
+        <div class="body">
+          <h4>サッカー観戦</h4>
+          <p>スタジアムで一体感を味わおう！</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECOMMEND -->
+<section class="recommend">
+  <div class="page">
+    <div class="eyebrow">FOR YOU</div>
+    <h2 class="section-title">こんな人に<span class="accent">おすすめ</span></h2>
+    <div class="rec-grid">
+      <div class="rec-card rec-1">
+        <div class="rec-illu">☺</div>
+        <h4>休日をもっと充実させたい社会人</h4>
+        <p>新しい仲間と出かけて、週末をもっと楽しみたい。</p>
+      </div>
+      <div class="rec-card rec-2">
+        <div class="rec-illu">♡</div>
+        <h4>趣味友を増やしたい人</h4>
+        <p>共通の趣味をきっかけに、自然に友達を増やしたい。</p>
+      </div>
+      <div class="rec-card rec-3">
+        <div class="rec-illu">✦</div>
+        <h4>一人参加に少し不安がある人</h4>
+        <p>参加者と知り合ってから、初めてのイベントも安心。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta" id="cta">
+  <div class="page cta-inner">
+    <h2>まず気になるイベントから、つながってみよう。</h2>
+    <p>ASOBOで、最高の週末を。</p>
+    <div class="cta-row" style="justify-content:center">
+      <a href="#" class="btn btn-primary">無料ではじめる<span class="arr">→</span></a>
+      <a href="#" class="btn btn-outline">イベントを見る<span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="page foot">
+    <a class="logo" href="#"><span>AS</span><span class="o"></span><span>BO</span></a>
+    <ul>
+      <li><a href="#">利用規約</a></li>
+      <li><a href="#">プライバシーポリシー</a></li>
+      <li><a href="#">お問い合わせ</a></li>
+    </ul>
+    <div class="copyright">※サービスは現在準備中です</div>
+  </div>
+</footer>
+
+</body>
+</html>
